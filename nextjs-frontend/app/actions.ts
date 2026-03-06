@@ -1,4 +1,4 @@
-'use server';
+"use server";
 
 interface SearchParams {
   query: string;
@@ -27,30 +27,30 @@ interface SearchResponse {
 }
 
 export async function searchDocuments(params: SearchParams): Promise<SearchResponse> {
-  const PYTHON_BACKEND_URL = process.env.NEXT_PUBLIC_PYTHON_BACKEND_URL || 'http://localhost:3002';
+  const PYTHON_BACKEND_URL = process.env.NEXT_PUBLIC_PYTHON_BACKEND_URL || "http://localhost:3002";
 
   // Input validation: query must be a non-empty string
-  if (!params.query || typeof params.query !== 'string' || params.query.trim().length === 0) {
-    return { success: false, error: 'A valid search query is required' };
+  if (!params.query || typeof params.query !== "string" || params.query.trim().length === 0) {
+    return { success: false, error: "A valid search query is required" };
   }
 
   try {
     const response = await fetch(`${PYTHON_BACKEND_URL}/search`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(params),
-      cache: 'no-store', // Prevent caching of PHI search results
+      cache: "no-store", // Prevent caching of PHI search results
     });
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      return { success: false, error: errorData.detail || 'Search failed' };
+      return { success: false, error: errorData.detail || "Search failed" };
     }
 
     const data = await response.json();
     return { success: true, results: data.results || data };
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Search request failed';
+    const message = error instanceof Error ? error.message : "Search request failed";
     return { success: false, error: message };
   }
 }
@@ -68,29 +68,32 @@ interface StoreResponse {
 }
 
 export async function storeMetadata(params: StoreParams): Promise<StoreResponse> {
-  const PYTHON_BACKEND_URL = process.env.NEXT_PUBLIC_PYTHON_BACKEND_URL || 'http://localhost:3002';
+  const PYTHON_BACKEND_URL = process.env.NEXT_PUBLIC_PYTHON_BACKEND_URL || "http://localhost:3002";
 
   // Input validation: required fields must be present
   if (!params.cid || !params.dataset_title || !params.summary) {
-    return { success: false, error: 'Missing required fields: cid, dataset_title, and summary are required' };
+    return {
+      success: false,
+      error: "Missing required fields: cid, dataset_title, and summary are required",
+    };
   }
 
   try {
     const response = await fetch(`${PYTHON_BACKEND_URL}/store`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(params),
-      cache: 'no-store', // Prevent caching of PHI metadata
+      cache: "no-store", // Prevent caching of PHI metadata
     });
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      return { success: false, error: errorData.detail || 'Store failed' };
+      return { success: false, error: errorData.detail || "Store failed" };
     }
 
     return { success: true };
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Store request failed';
+    const message = error instanceof Error ? error.message : "Store request failed";
     return { success: false, error: message };
   }
 }
@@ -102,13 +105,13 @@ interface HealthResponse {
 }
 
 export async function checkHealth(): Promise<HealthResponse> {
-  const JS_BACKEND_URL = process.env.NEXT_PUBLIC_JS_BACKEND_URL || 'http://localhost:3001';
+  const JS_BACKEND_URL = process.env.NEXT_PUBLIC_JS_BACKEND_URL || "http://localhost:3001";
 
   try {
     const response = await fetch(`${JS_BACKEND_URL}/api/health`, {
-      method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
-      cache: 'no-store', // Always fetch fresh health status
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store", // Always fetch fresh health status
     });
 
     if (!response.ok) {
@@ -116,9 +119,9 @@ export async function checkHealth(): Promise<HealthResponse> {
     }
 
     const data = await response.json();
-    return { success: true, message: 'Backend connected', data };
+    return { success: true, message: "Backend connected", data };
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Health check failed';
+    const message = error instanceof Error ? error.message : "Health check failed";
     return { success: false, message };
   }
 }

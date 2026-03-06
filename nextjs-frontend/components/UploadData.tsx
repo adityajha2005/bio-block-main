@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import {
   Upload,
   Wallet,
@@ -12,10 +12,10 @@ import {
   X,
   Clock,
   Check,
-} from 'lucide-react';
-import { storeDocumentHash } from '../lib/contractService';
-import { encryptFile } from '../lib/encryptionUtils';
-import StreamingEncryption from '../lib/streamingEncryption';
+} from "lucide-react";
+import { storeDocumentHash } from "../lib/contractService";
+import { encryptFile } from "../lib/encryptionUtils";
+import StreamingEncryption from "../lib/streamingEncryption";
 
 // Types
 interface UploadDataProps {
@@ -25,7 +25,7 @@ interface UploadDataProps {
   onWalletConnect: () => void;
 }
 
-type PreviewType = 'image' | 'spreadsheet' | 'pdf' | 'dicom' | null;
+type PreviewType = "image" | "spreadsheet" | "pdf" | "dicom" | null;
 
 interface SpreadsheetPreviewData {
   fileName: string;
@@ -71,19 +71,17 @@ export default function UploadData({
 }: UploadDataProps) {
   // State
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [datasetTitle, setDatasetTitle] = useState<string>('');
-  const [summary, setSummary] = useState<string>('');
+  const [datasetTitle, setDatasetTitle] = useState<string>("");
+  const [summary, setSummary] = useState<string>("");
   const [diseaseTags, setDiseaseTags] = useState<string[]>([]);
-  const [dataType, setDataType] = useState<string>('');
-  const [gender, setGender] = useState<string>('');
-  const [dataSource, setDataSource] = useState<string>('');
-  const [price, setPrice] = useState<string>('');
+  const [dataType, setDataType] = useState<string>("");
+  const [gender, setGender] = useState<string>("");
+  const [dataSource, setDataSource] = useState<string>("");
+  const [price, setPrice] = useState<string>("");
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewType, setPreviewType] = useState<PreviewType>(null);
-  const [previewData, setPreviewData] = useState<SpreadsheetPreviewData | null>(
-    null
-  );
+  const [previewData, setPreviewData] = useState<SpreadsheetPreviewData | null>(null);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState<boolean>(false);
   const [showModal, setShowModal] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<number>(0);
@@ -91,74 +89,74 @@ export default function UploadData({
   const [isStreamingEncryption, setIsStreamingEncryption] = useState<boolean>(false);
   const [uploadProgress, setUploadProgress] = useState<UploadProgress>({
     steps: [
-      { name: 'Preparing file...', completed: false, error: false },
+      { name: "Preparing file...", completed: false, error: false },
       {
-        name: 'Anonymizing data (if Excel/Image)...',
+        name: "Anonymizing data (if Excel/Image)...",
         completed: false,
         error: false,
       },
-      { name: 'Encrypting file...', completed: false, error: false },
-      { name: 'Uploading to IPFS...', completed: false, error: false },
-      { name: 'Storing on blockchain...', completed: false, error: false },
-      { name: 'Saving metadata...', completed: false, error: false },
+      { name: "Encrypting file...", completed: false, error: false },
+      { name: "Uploading to IPFS...", completed: false, error: false },
+      { name: "Storing on blockchain...", completed: false, error: false },
+      { name: "Saving metadata...", completed: false, error: false },
     ],
-    ipfsHash: '',
-    transactionHash: '',
-    price: '',
+    ipfsHash: "",
+    transactionHash: "",
+    price: "",
     isComplete: false,
     hasError: false,
-    errorMessage: '',
+    errorMessage: "",
   });
 
   const diseaseOptions = [
-    'Cancer',
-    'Diabetes',
-    'Heart Disease',
-    'Hypertension',
-    'Stroke',
-    'Asthma',
-    'COPD (Chronic Obstructive Pulmonary Disease)',
-    'Kidney Disease',
-    'Liver Disease',
-    'Arthritis',
-    'Osteoporosis',
+    "Cancer",
+    "Diabetes",
+    "Heart Disease",
+    "Hypertension",
+    "Stroke",
+    "Asthma",
+    "COPD (Chronic Obstructive Pulmonary Disease)",
+    "Kidney Disease",
+    "Liver Disease",
+    "Arthritis",
+    "Osteoporosis",
     "Alzheimer's Disease",
     "Parkinson's Disease",
-    'Multiple Sclerosis',
-    'Epilepsy',
-    'Depression',
-    'Anxiety Disorders',
-    'Bipolar Disorder',
-    'Schizophrenia',
-    'Autism Spectrum Disorder',
-    'ADHD (Attention Deficit Hyperactivity Disorder)',
-    'Obesity',
-    'Eating Disorders',
-    'Sleep Disorders',
-    'Migraine',
-    'Thyroid Disorders',
-    'Autoimmune Diseases',
-    'Infectious Diseases',
-    'Respiratory Infections',
-    'Gastrointestinal Disorders',
-    'Skin Conditions',
-    'Eye Diseases',
-    'Hearing Loss',
-    'Blood Disorders',
-    'Bone Fractures',
-    'Sports Injuries',
-    'Pregnancy Related',
-    'Pediatric Conditions',
-    'Geriatric Conditions',
-    'Rare Diseases',
-    'Genetic Disorders',
-    'Surgical Procedures',
-    'Emergency Medicine',
-    'Rehabilitation',
-    'Preventive Care',
-    'Mental Health',
-    'Substance Abuse',
-    'Other',
+    "Multiple Sclerosis",
+    "Epilepsy",
+    "Depression",
+    "Anxiety Disorders",
+    "Bipolar Disorder",
+    "Schizophrenia",
+    "Autism Spectrum Disorder",
+    "ADHD (Attention Deficit Hyperactivity Disorder)",
+    "Obesity",
+    "Eating Disorders",
+    "Sleep Disorders",
+    "Migraine",
+    "Thyroid Disorders",
+    "Autoimmune Diseases",
+    "Infectious Diseases",
+    "Respiratory Infections",
+    "Gastrointestinal Disorders",
+    "Skin Conditions",
+    "Eye Diseases",
+    "Hearing Loss",
+    "Blood Disorders",
+    "Bone Fractures",
+    "Sports Injuries",
+    "Pregnancy Related",
+    "Pediatric Conditions",
+    "Geriatric Conditions",
+    "Rare Diseases",
+    "Genetic Disorders",
+    "Surgical Procedures",
+    "Emergency Medicine",
+    "Rehabilitation",
+    "Preventive Care",
+    "Mental Health",
+    "Substance Abuse",
+    "Other",
   ];
 
   // Cleanup preview URL
@@ -178,9 +176,7 @@ export default function UploadData({
     };
   }, []);
 
-  const handleFileChange = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
     // Memory leak prevention
@@ -195,88 +191,81 @@ export default function UploadData({
 
     if (!file) return;
 
-    const jsBackendUrl =
-      process.env.NEXT_PUBLIC_JS_BACKEND_URL || 'http://localhost:3001';
+    const jsBackendUrl = process.env.NEXT_PUBLIC_JS_BACKEND_URL || "http://localhost:3001";
     setIsGeneratingPreview(true);
 
     try {
-      const fileExtension = file.name.split('.').pop()?.toLowerCase();
+      const fileExtension = file.name.split(".").pop()?.toLowerCase();
       const isSpreadsheet =
-        file.type.includes('spreadsheet') ||
-        file.type.includes('csv') ||
-        ['xlsx', 'xls', 'csv', 'ods', 'tsv', 'xlsm', 'xlsb'].includes(
-          fileExtension || ''
-        );
-      const isPdf = file.type === 'application/pdf' || fileExtension === 'pdf';
-      const isDicom = fileExtension === 'dcm' || fileExtension === 'dicom';
+        file.type.includes("spreadsheet") ||
+        file.type.includes("csv") ||
+        ["xlsx", "xls", "csv", "ods", "tsv", "xlsm", "xlsb"].includes(fileExtension || "");
+      const isPdf = file.type === "application/pdf" || fileExtension === "pdf";
+      const isDicom = fileExtension === "dcm" || fileExtension === "dicom";
 
-      if (file.type.startsWith('image/')) {
+      if (file.type.startsWith("image/")) {
         const formData = new FormData();
-        formData.append('file', file);
+        formData.append("file", file);
 
         const response = await fetch(`${jsBackendUrl}/api/preview/image`, {
-          method: 'POST',
+          method: "POST",
           body: formData,
         });
 
-        if (!response.ok) throw new Error('Preview generation failed');
+        if (!response.ok) throw new Error("Preview generation failed");
 
         const imageBlob = await response.blob();
         const objectUrl = URL.createObjectURL(imageBlob);
         setPreviewUrl(objectUrl);
-        setPreviewType('image');
+        setPreviewType("image");
       } else if (isSpreadsheet) {
         const formData = new FormData();
-        formData.append('file', file);
+        formData.append("file", file);
 
-        const response = await fetch(
-          `${jsBackendUrl}/api/preview/spreadsheet`,
-          {
-            method: 'POST',
-            body: formData,
-          }
-        );
-
-        if (!response.ok) throw new Error('Preview generation failed');
-
-        const spreadsheetData: SpreadsheetPreviewData = await response.json();
-        setPreviewData(spreadsheetData);
-        setPreviewType('spreadsheet');
-      } else if (isPdf) {
-        const formData = new FormData();
-        formData.append('file', file);
-
-        const response = await fetch(`${jsBackendUrl}/api/preview/pdf`, {
-          method: 'POST',
+        const response = await fetch(`${jsBackendUrl}/api/preview/spreadsheet`, {
+          method: "POST",
           body: formData,
         });
 
-        if (!response.ok) throw new Error('Preview generation failed');
+        if (!response.ok) throw new Error("Preview generation failed");
+
+        const spreadsheetData: SpreadsheetPreviewData = await response.json();
+        setPreviewData(spreadsheetData);
+        setPreviewType("spreadsheet");
+      } else if (isPdf) {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await fetch(`${jsBackendUrl}/api/preview/pdf`, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) throw new Error("Preview generation failed");
 
         const pdfBlob = await response.blob();
         const objectUrl = URL.createObjectURL(pdfBlob);
         setPreviewUrl(objectUrl);
-        setPreviewType('pdf');
+        setPreviewType("pdf");
       } else if (isDicom) {
         const formData = new FormData();
-        formData.append('file', file);
+        formData.append("file", file);
 
         const response = await fetch(`${jsBackendUrl}/api/preview/dicom`, {
-          method: 'POST',
+          method: "POST",
           body: formData,
         });
 
-        if (!response.ok) throw new Error('Preview generation failed');
+        if (!response.ok) throw new Error("Preview generation failed");
 
         const imageBlob = await response.blob();
         const objectUrl = URL.createObjectURL(imageBlob);
         setPreviewUrl(objectUrl);
-        setPreviewType('dicom');
+        setPreviewType("dicom");
       }
     } catch (error) {
-      console.error('Error generating preview:', error);
-      const errorMessage =
-        error instanceof Error ? error.message : 'Unknown error';
+      console.error("Error generating preview:", error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       alert(`Preview generation failed: ${errorMessage}`);
       setPreviewUrl(null);
       setPreviewType(null);
@@ -297,32 +286,28 @@ export default function UploadData({
   const resetProgress = () => {
     setUploadProgress({
       steps: [
-        { name: 'Preparing file...', completed: false, error: false },
+        { name: "Preparing file...", completed: false, error: false },
         {
-          name: 'Anonymizing data (if Excel/Image)...',
+          name: "Anonymizing data (if Excel/Image)...",
           completed: false,
           error: false,
         },
-        { name: 'Encrypting file...', completed: false, error: false },
-        { name: 'Uploading to IPFS...', completed: false, error: false },
-        { name: 'Storing on blockchain...', completed: false, error: false },
-        { name: 'Saving metadata...', completed: false, error: false },
+        { name: "Encrypting file...", completed: false, error: false },
+        { name: "Uploading to IPFS...", completed: false, error: false },
+        { name: "Storing on blockchain...", completed: false, error: false },
+        { name: "Saving metadata...", completed: false, error: false },
       ],
-      ipfsHash: '',
-      transactionHash: '',
-      price: '',
+      ipfsHash: "",
+      transactionHash: "",
+      price: "",
       isComplete: false,
       hasError: false,
-      errorMessage: '',
+      errorMessage: "",
     });
     setCurrentStep(0);
   };
 
-  const updateStep = (
-    stepIndex: number,
-    completed: boolean = false,
-    error: boolean = false
-  ) => {
+  const updateStep = (stepIndex: number, completed: boolean = false, error: boolean = false) => {
     setUploadProgress((prev) => ({
       ...prev,
       steps: prev.steps.map((step, index) =>
@@ -349,83 +334,73 @@ export default function UploadData({
     setShowModal(false);
     if (uploadProgress.isComplete) {
       setSelectedFile(null);
-      setDatasetTitle('');
-      setSummary('');
+      setDatasetTitle("");
+      setSummary("");
       setDiseaseTags([]);
-      setDataType('');
-      setGender('');
-      setDataSource('');
-      setPrice('');
+      setDataType("");
+      setGender("");
+      setDataSource("");
+      setPrice("");
     }
     resetProgress();
   };
 
   const anonymizeFile = async (file: File): Promise<AnonymizeResult> => {
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append("file", file);
 
-    if (dataType === 'Personal') {
-      formData.append('walletAddress', walletAddress);
+    if (dataType === "Personal") {
+      formData.append("walletAddress", walletAddress);
     }
 
     const shouldGeneratePreview = file.name.match(/\.(xlsx|xls)$/i);
     if (shouldGeneratePreview) {
-      formData.append('generatePreview', 'true');
+      formData.append("generatePreview", "true");
     }
 
     let backendUrl: string, endpoint: string;
 
-    if (file.type.startsWith('image/')) {
-      backendUrl =
-        process.env.NEXT_PUBLIC_PYTHON_BACKEND_URL || 'http://localhost:3002';
-      endpoint = '/anonymize_image';
+    if (file.type.startsWith("image/")) {
+      backendUrl = process.env.NEXT_PUBLIC_PYTHON_BACKEND_URL || "http://localhost:3002";
+      endpoint = "/anonymize_image";
     } else if (file.name.match(/\.(xlsx|xls|csv|ods|tsv|xlsm|xlsb)$/i)) {
-      backendUrl =
-        process.env.NEXT_PUBLIC_JS_BACKEND_URL || 'http://localhost:3001';
-      endpoint = '/api/anonymize';
+      backendUrl = process.env.NEXT_PUBLIC_JS_BACKEND_URL || "http://localhost:3001";
+      endpoint = "/api/anonymize";
     } else {
       throw new Error(
-        'File type not supported for anonymization. Only Excel (.xlsx, .xls, .csv, .ods, .tsv, .xlsm, .xlsb) and image files (.jpg, .jpeg, .png) are supported.'
+        "File type not supported for anonymization. Only Excel (.xlsx, .xls, .csv, .ods, .tsv, .xlsm, .xlsb) and image files (.jpg, .jpeg, .png) are supported."
       );
     }
 
     const response = await fetch(`${backendUrl}${endpoint}`, {
-      method: 'POST',
+      method: "POST",
       body: formData,
     });
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.detail || errorData.error || 'File anonymization failed'
-      );
+      throw new Error(errorData.detail || errorData.error || "File anonymization failed");
     }
 
     if (
       shouldGeneratePreview &&
-      response.headers.get('content-type')?.includes('application/json')
+      response.headers.get("content-type")?.includes("application/json")
     ) {
       const jsonResponse = await response.json();
 
-      const mainFileBuffer = Uint8Array.from(
-        atob(jsonResponse.files.main.buffer),
-        (c) => c.charCodeAt(0)
+      const mainFileBuffer = Uint8Array.from(atob(jsonResponse.files.main.buffer), (c) =>
+        c.charCodeAt(0)
       );
       const mainFile = new File([mainFileBuffer], jsonResponse.files.main.filename, {
         type: jsonResponse.files.main.contentType,
       });
 
-      const previewFileBuffer = Uint8Array.from(
-        atob(jsonResponse.files.preview.buffer),
-        (c) => c.charCodeAt(0)
+      const previewFileBuffer = Uint8Array.from(atob(jsonResponse.files.preview.buffer), (c) =>
+        c.charCodeAt(0)
       );
-      const previewFile = new File(
-        [previewFileBuffer],
-        jsonResponse.files.preview.filename,
-        {
-          type: jsonResponse.files.preview.contentType,
-        }
-      );
+      const previewFile = new File([previewFileBuffer], jsonResponse.files.preview.filename, {
+        type: jsonResponse.files.preview.contentType,
+      });
 
       return { mainFile, previewFile };
     } else {
@@ -442,26 +417,26 @@ export default function UploadData({
     fileName: string
   ): Promise<IPFSUploadResult> => {
     const formData = new FormData();
-    
-    // Convert Uint8Array to Blob properly
-    const blobData = encryptedData instanceof Blob 
-      ? encryptedData 
-      : new Blob([encryptedData.buffer as ArrayBuffer], { type: 'application/octet-stream' });
-    
-    formData.append('encryptedFile', blobData);
-    formData.append('fileName', fileName);
 
-    const backendUrl =
-      process.env.NEXT_PUBLIC_JS_BACKEND_URL || 'http://localhost:3001';
+    // Convert Uint8Array to Blob properly
+    const blobData =
+      encryptedData instanceof Blob
+        ? encryptedData
+        : new Blob([encryptedData.buffer as ArrayBuffer], { type: "application/octet-stream" });
+
+    formData.append("encryptedFile", blobData);
+    formData.append("fileName", fileName);
+
+    const backendUrl = process.env.NEXT_PUBLIC_JS_BACKEND_URL || "http://localhost:3001";
 
     const response = await fetch(`${backendUrl}/api/ipfs/upload`, {
-      method: 'POST',
+      method: "POST",
       body: formData,
     });
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error || 'IPFS upload failed');
+      throw new Error(errorData.error || "IPFS upload failed");
     }
 
     const result: IPFSUploadResult = await response.json();
@@ -470,42 +445,42 @@ export default function UploadData({
 
   const handleUpload = async () => {
     if (!isWalletConnected) {
-      alert('Please connect your wallet first');
+      alert("Please connect your wallet first");
       return;
     }
 
     if (!selectedFile) {
-      alert('Please select a file first');
+      alert("Please select a file first");
       return;
     }
 
     if (!datasetTitle.trim()) {
-      alert('Please provide a dataset title');
+      alert("Please provide a dataset title");
       return;
     }
 
     if (!summary.trim()) {
-      alert('Please provide a description of your document');
+      alert("Please provide a description of your document");
       return;
     }
 
     if (!diseaseTags.length) {
-      alert('Please select at least one disease tag');
+      alert("Please select at least one disease tag");
       return;
     }
 
     if (!dataType) {
-      alert('Please select data type');
+      alert("Please select data type");
       return;
     }
 
     if (!dataSource) {
-      alert('Please select data source');
+      alert("Please select data source");
       return;
     }
 
     if (!price || parseFloat(price) <= 0) {
-      alert('Please enter a valid price in ETH');
+      alert("Please enter a valid price in ETH");
       return;
     }
 
@@ -523,14 +498,11 @@ export default function UploadData({
 
       // Step 2: Anonymizing
       updateStep(1);
-      const fileExtension = selectedFile.name.split('.').pop()?.toLowerCase();
-      const isSpreadsheet = selectedFile.name.match(
-        /\.(xlsx|xls|csv|ods|tsv|xlsm|xlsb)$/i
-      );
-      const isImage = selectedFile.type.startsWith('image/');
-      const isPdf =
-        selectedFile.type === 'application/pdf' || fileExtension === 'pdf';
-      const isDicom = fileExtension === 'dcm' || fileExtension === 'dicom';
+      const fileExtension = selectedFile.name.split(".").pop()?.toLowerCase();
+      const isSpreadsheet = selectedFile.name.match(/\.(xlsx|xls|csv|ods|tsv|xlsm|xlsb)$/i);
+      const isImage = selectedFile.type.startsWith("image/");
+      const isPdf = selectedFile.type === "application/pdf" || fileExtension === "pdf";
+      const isDicom = fileExtension === "dcm" || fileExtension === "dicom";
 
       if (isSpreadsheet || isImage) {
         try {
@@ -540,8 +512,7 @@ export default function UploadData({
           updateStep(1, true, false);
         } catch (error) {
           updateStep(1, false, true);
-          const errorMessage =
-            error instanceof Error ? error.message : 'Unknown error';
+          const errorMessage = error instanceof Error ? error.message : "Unknown error";
           setError(`Anonymization failed: ${errorMessage}`);
           return;
         }
@@ -551,7 +522,7 @@ export default function UploadData({
         updateStep(1, true, false);
       } else {
         updateStep(1, false, true);
-        setError('File type not supported for upload. Please select a supported file type.');
+        setError("File type not supported for upload. Please select a supported file type.");
         return;
       }
 
@@ -559,7 +530,7 @@ export default function UploadData({
       updateStep(2);
       try {
         const streamer = new StreamingEncryption();
-        
+
         const shouldUseStreaming = streamer.shouldUseStreaming(fileToUpload.size);
 
         let encryptedFile: Blob | Uint8Array;
@@ -568,12 +539,9 @@ export default function UploadData({
           setIsStreamingEncryption(true);
           setEncryptionProgress(0);
 
-          encryptedFile = await streamer.encryptFileStream(
-            fileToUpload,
-            (progress) => {
-              setEncryptionProgress(progress);
-            }
-          );
+          encryptedFile = await streamer.encryptFileStream(fileToUpload, (progress) => {
+            setEncryptionProgress(progress);
+          });
 
           setIsStreamingEncryption(false);
         } else {
@@ -585,10 +553,7 @@ export default function UploadData({
 
         // Step 4: Uploading to IPFS
         updateStep(3);
-        const result = await uploadToIPFSViaBackend(
-          encryptedFile,
-          fileToUpload.name
-        );
+        const result = await uploadToIPFSViaBackend(encryptedFile, fileToUpload.name);
         if (!result.success) {
           updateStep(3, false, true);
           setError(`IPFS upload failed: ${result.error}`);
@@ -598,12 +563,12 @@ export default function UploadData({
 
         setUploadProgress((prev) => ({
           ...prev,
-          ipfsHash: result.ipfsHash || '',
+          ipfsHash: result.ipfsHash || "",
         }));
 
         // Step 5: Storing on blockchain
         updateStep(4);
-        const txHash = await storeDocumentHash(result.ipfsHash || '', price);
+        const txHash = await storeDocumentHash(result.ipfsHash || "", price);
         updateStep(4, true, false);
 
         setUploadProgress((prev) => ({
@@ -619,31 +584,24 @@ export default function UploadData({
         if (previewFile) {
           try {
             const previewStreamer = new StreamingEncryption();
-            const shouldUseStreamingForPreview =
-              previewStreamer.shouldUseStreaming(previewFile.size);
+            const shouldUseStreamingForPreview = previewStreamer.shouldUseStreaming(
+              previewFile.size
+            );
 
             let encryptedPreview: Blob | Uint8Array;
 
             if (shouldUseStreamingForPreview) {
-              encryptedPreview = await previewStreamer.encryptFileStream(
-                previewFile,
-                () => {}
-              );
+              encryptedPreview = await previewStreamer.encryptFileStream(previewFile, () => {});
             } else {
               const previewBuffer = await previewFile.arrayBuffer();
               encryptedPreview = encryptFile(new Uint8Array(previewBuffer));
             }
 
-            const previewResult = await uploadToIPFSViaBackend(
-              encryptedPreview,
-              previewFile.name
-            );
+            const previewResult = await uploadToIPFSViaBackend(encryptedPreview, previewFile.name);
             if (previewResult.success) {
               previewHash = previewResult.ipfsHash || null;
             }
-          } catch (error) {
-
-          }
+          } catch (error) {}
         }
 
         const metadata = {
@@ -659,15 +617,15 @@ export default function UploadData({
           gender: gender,
           dataSource: dataSource,
           ...(previewHash && { previewHash: previewHash }),
-          ...(diseaseTags.length && { disease_tags: diseaseTags.join(', ') }),
+          ...(diseaseTags.length && { disease_tags: diseaseTags.join(", ") }),
         };
 
         const pythonBackendUrl =
-          process.env.NEXT_PUBLIC_PYTHON_BACKEND_URL || 'http://localhost:3002';
+          process.env.NEXT_PUBLIC_PYTHON_BACKEND_URL || "http://localhost:3002";
         const storeResponse = await fetch(`${pythonBackendUrl}/store`, {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             summary: summary.trim(),
@@ -693,14 +651,12 @@ export default function UploadData({
       } catch (error) {
         const currentStepIndex = currentStep;
         updateStep(currentStepIndex, false, true);
-        const errorMessage =
-          error instanceof Error ? error.message : 'Unknown error';
+        const errorMessage = error instanceof Error ? error.message : "Unknown error";
         setError(errorMessage);
       }
     } catch (error) {
-      console.error('Error:', error);
-      const errorMessage =
-        error instanceof Error ? error.message : 'Unknown error';
+      console.error("Error:", error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       setError(errorMessage);
     } finally {
       setIsUploading(false);
@@ -711,7 +667,7 @@ export default function UploadData({
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
       {/* Enhanced Header with Gradient */}
       <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-blue-600 to-indigo-600 h-2"></div>
-      
+
       {/* Back Button */}
       <div className="absolute top-6 left-6">
         <button
@@ -725,7 +681,6 @@ export default function UploadData({
 
       <div className="flex items-center justify-center min-h-screen p-6">
         <div className="w-full max-w-2xl">
-          
           {/* Header Section */}
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-green-600 to-emerald-600 rounded-2xl mb-4 shadow-lg">
@@ -741,7 +696,6 @@ export default function UploadData({
 
           {/* Main Upload Card */}
           <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl border border-gray-100">
-            
             {!isWalletConnected && (
               <div className="p-8 border-b border-gray-100">
                 <div className="flex items-center gap-4 p-8 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl">
@@ -749,7 +703,9 @@ export default function UploadData({
                     <Wallet size={24} className="text-amber-600" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-amber-800 mb-1">Wallet Connection Required</h3>
+                    <h3 className="font-semibold text-amber-800 mb-1">
+                      Wallet Connection Required
+                    </h3>
                     <p className="text-amber-700 text-sm mb-3">
                       Connect your wallet to upload and manage documents securely
                     </p>
@@ -770,11 +726,13 @@ export default function UploadData({
                 <label className="block text-lg font-semibold text-gray-800 mb-4">
                   Select Document
                 </label>
-                <div className={`relative border-2 border-dashed ${isWalletConnected ? 'border-gray-300 hover:border-blue-400 hover:bg-blue-50/50' : 'border-gray-200 bg-gray-50'} rounded-2xl p-8 text-center transition-all duration-200`}>
-                  <div className={`${isWalletConnected ? 'text-gray-500' : 'text-gray-300'} mb-4`}>
+                <div
+                  className={`relative border-2 border-dashed ${isWalletConnected ? "border-gray-300 hover:border-blue-400 hover:bg-blue-50/50" : "border-gray-200 bg-gray-50"} rounded-2xl p-8 text-center transition-all duration-200`}
+                >
+                  <div className={`${isWalletConnected ? "text-gray-500" : "text-gray-300"} mb-4`}>
                     <Upload className="mx-auto mb-4" size={48} />
                   </div>
-                  
+
                   <input
                     type="file"
                     onChange={handleFileChange}
@@ -783,12 +741,16 @@ export default function UploadData({
                     accept=".xlsx,.xls,.csv,.ods,.tsv,.xlsm,.xlsb,.jpg,.jpeg,.png,.pdf,.dcm,.dicom"
                     disabled={!isWalletConnected}
                   />
-                  
+
                   <div className="pointer-events-none">
-                    <p className={`${isWalletConnected ? 'text-blue-600' : 'text-gray-400'} font-medium mb-2`}>
-                      {selectedFile ? selectedFile.name : 'Choose a file or drag and drop'}
+                    <p
+                      className={`${isWalletConnected ? "text-blue-600" : "text-gray-400"} font-medium mb-2`}
+                    >
+                      {selectedFile ? selectedFile.name : "Choose a file or drag and drop"}
                     </p>
-                    <p className={`${isWalletConnected ? 'text-gray-500' : 'text-gray-400'} text-sm`}>
+                    <p
+                      className={`${isWalletConnected ? "text-gray-500" : "text-gray-400"} text-sm`}
+                    >
                       Spreadsheets, Images (JPG, JPEG, PNG), PDFs, and DICOM files
                     </p>
                   </div>
@@ -799,9 +761,7 @@ export default function UploadData({
                     <div className="flex items-center gap-3">
                       <CheckCircle size={20} className="text-green-600 flex-shrink-0" />
                       <div>
-                        <p className="font-medium text-green-800">
-                          {selectedFile.name}
-                        </p>
+                        <p className="font-medium text-green-800">{selectedFile.name}</p>
                         <p className="text-sm text-green-600">
                           Size: {(selectedFile.size / 1024).toFixed(1)} KB
                         </p>
@@ -818,15 +778,13 @@ export default function UploadData({
                     <p className="text-gray-500">Generating preview...</p>
                   </div>
                 )}
-                
-                {previewType === 'image' && previewUrl && !isGeneratingPreview && (
+
+                {previewType === "image" && previewUrl && !isGeneratingPreview && (
                   <div className="bg-blue-50 backdrop-blur-sm rounded-xl p-4 border border-blue-200">
-                    <h4 className="text-lg font-semibold text-gray-800 mb-2">
-                      Preview:
-                    </h4>
-                    <Image 
-                      src={previewUrl} 
-                      alt="Preview" 
+                    <h4 className="text-lg font-semibold text-gray-800 mb-2">Preview:</h4>
+                    <Image
+                      src={previewUrl}
+                      alt="Preview"
                       width={448}
                       height={336}
                       className="w-full max-w-md rounded-lg border-2 border-gray-300"
@@ -835,7 +793,7 @@ export default function UploadData({
                   </div>
                 )}
 
-                {previewType === 'spreadsheet' && previewData && !isGeneratingPreview && (
+                {previewType === "spreadsheet" && previewData && !isGeneratingPreview && (
                   <div className="bg-blue-50 backdrop-blur-sm rounded-xl p-4 border border-blue-200">
                     <h4 className="text-lg font-semibold text-gray-800 mb-2">
                       Preview: {previewData.fileName}
@@ -847,23 +805,34 @@ export default function UploadData({
                       <table className="min-w-full bg-white text-gray-800 rounded-lg border border-gray-300">
                         <thead className="bg-gray-100">
                           <tr>
-                            {previewData.headers && previewData.headers.map((header, idx) => (
-                              <th key={idx} className="px-4 py-2 text-left border-b border-gray-300 font-semibold">
-                                {header || `Column ${idx + 1}`}
-                              </th>
-                            ))}
+                            {previewData.headers &&
+                              previewData.headers.map((header, idx) => (
+                                <th
+                                  key={idx}
+                                  className="px-4 py-2 text-left border-b border-gray-300 font-semibold"
+                                >
+                                  {header || `Column ${idx + 1}`}
+                                </th>
+                              ))}
                           </tr>
                         </thead>
                         <tbody>
-                          {previewData.data && previewData.data.map((row, rowIdx) => (
-                            <tr key={rowIdx} className={rowIdx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                              {previewData.headers && previewData.headers.map((_, colIdx) => (
-                                <td key={colIdx} className="px-4 py-2 border-b border-gray-200">
-                                  {row[colIdx] !== undefined && row[colIdx] !== null ? String(row[colIdx]) : ''}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
+                          {previewData.data &&
+                            previewData.data.map((row, rowIdx) => (
+                              <tr
+                                key={rowIdx}
+                                className={rowIdx % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                              >
+                                {previewData.headers &&
+                                  previewData.headers.map((_, colIdx) => (
+                                    <td key={colIdx} className="px-4 py-2 border-b border-gray-200">
+                                      {row[colIdx] !== undefined && row[colIdx] !== null
+                                        ? String(row[colIdx])
+                                        : ""}
+                                    </td>
+                                  ))}
+                              </tr>
+                            ))}
                         </tbody>
                       </table>
                     </div>
@@ -875,30 +844,29 @@ export default function UploadData({
                   </div>
                 )}
 
-                {previewType === 'pdf' && previewUrl && !isGeneratingPreview && (
+                {previewType === "pdf" && previewUrl && !isGeneratingPreview && (
                   <div className="bg-blue-50 backdrop-blur-sm rounded-xl p-4 border border-blue-200">
-                    <h4 className="text-lg font-semibold text-gray-800 mb-2">
-                      Preview:
-                    </h4>
-                    <div className="w-full border-2 border-gray-300 rounded-lg overflow-hidden" style={{ maxHeight: '600px' }}>
+                    <h4 className="text-lg font-semibold text-gray-800 mb-2">Preview:</h4>
+                    <div
+                      className="w-full border-2 border-gray-300 rounded-lg overflow-hidden"
+                      style={{ maxHeight: "600px" }}
+                    >
                       <iframe
                         src={previewUrl}
                         title="PDF Preview"
                         className="w-full h-full"
-                        style={{ minHeight: '500px', border: 'none' }}
+                        style={{ minHeight: "500px", border: "none" }}
                       />
                     </div>
                   </div>
                 )}
 
-                {previewType === 'dicom' && previewUrl && !isGeneratingPreview && (
+                {previewType === "dicom" && previewUrl && !isGeneratingPreview && (
                   <div className="bg-blue-50 backdrop-blur-sm rounded-xl p-4 border border-blue-200">
-                    <h4 className="text-lg font-semibold text-gray-800 mb-2">
-                      Preview:
-                    </h4>
-                    <Image 
-                      src={previewUrl} 
-                      alt="DICOM Preview" 
+                    <h4 className="text-lg font-semibold text-gray-800 mb-2">Preview:</h4>
+                    <Image
+                      src={previewUrl}
+                      alt="DICOM Preview"
                       width={448}
                       height={336}
                       className="w-full max-w-md rounded-lg border-2 border-gray-300"
@@ -910,10 +878,12 @@ export default function UploadData({
 
               {/* Form Fields Grid */}
               <div className="grid md:grid-cols-2 gap-6 mb-8">
-                
                 {/* Dataset Title */}
                 <div className="md:col-span-2">
-                  <label htmlFor="datasetTitle" className="block text-sm font-semibold text-gray-800 mb-2">
+                  <label
+                    htmlFor="datasetTitle"
+                    className="block text-sm font-semibold text-gray-800 mb-2"
+                  >
                     Dataset Title *
                   </label>
                   <input
@@ -922,14 +892,17 @@ export default function UploadData({
                     value={datasetTitle}
                     onChange={(e) => setDatasetTitle(e.target.value)}
                     placeholder="Enter a unique title for your dataset..."
-                    className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${!isWalletConnected ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`}
+                    className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${!isWalletConnected ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
                     disabled={!isWalletConnected}
                   />
                 </div>
 
                 {/* Description */}
                 <div className="md:col-span-2">
-                  <label htmlFor="summary" className="block text-sm font-semibold text-gray-800 mb-2">
+                  <label
+                    htmlFor="summary"
+                    className="block text-sm font-semibold text-gray-800 mb-2"
+                  >
                     Description *
                   </label>
                   <textarea
@@ -937,7 +910,7 @@ export default function UploadData({
                     value={summary}
                     onChange={handleSummaryChange}
                     placeholder="Provide a detailed description of what this document contains..."
-                    className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none transition-all duration-200 ${!isWalletConnected ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`}
+                    className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none transition-all duration-200 ${!isWalletConnected ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
                     rows={4}
                     disabled={!isWalletConnected}
                   />
@@ -945,7 +918,10 @@ export default function UploadData({
 
                 {/* Disease Tags */}
                 <div className="md:col-span-2">
-                  <label htmlFor="diseaseTags" className="block text-sm font-semibold text-gray-800 mb-2">
+                  <label
+                    htmlFor="diseaseTags"
+                    className="block text-sm font-semibold text-gray-800 mb-2"
+                  >
                     Disease Tags *
                   </label>
                   <div className="relative">
@@ -956,24 +932,30 @@ export default function UploadData({
                         if (selectedValue && !diseaseTags.includes(selectedValue)) {
                           setDiseaseTags([...diseaseTags, selectedValue]);
                         }
-                        e.target.value = '';
+                        e.target.value = "";
                       }}
-                      className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${!isWalletConnected ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`}
+                      className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${!isWalletConnected ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
                       disabled={!isWalletConnected}
                     >
                       <option value="">Select disease tags to add...</option>
                       {diseaseOptions.map((disease) => (
-                        <option key={disease} value={disease} disabled={diseaseTags.includes(disease)}>
+                        <option
+                          key={disease}
+                          value={disease}
+                          disabled={diseaseTags.includes(disease)}
+                        >
                           {disease}
                         </option>
                       ))}
                     </select>
                   </div>
-                  
+
                   {/* Selected Tags Display */}
                   {diseaseTags.length > 0 && (
                     <div className="mt-3 p-3 bg-blue-50 rounded-xl border border-blue-200">
-                      <p className="text-sm font-medium text-blue-800 mb-2">Selected Disease Tags:</p>
+                      <p className="text-sm font-medium text-blue-800 mb-2">
+                        Selected Disease Tags:
+                      </p>
                       <div className="flex flex-wrap gap-2">
                         {diseaseTags.map((tag, index) => (
                           <span
@@ -983,7 +965,9 @@ export default function UploadData({
                             {tag}
                             <button
                               type="button"
-                              onClick={() => setDiseaseTags(diseaseTags.filter((_, i) => i !== index))}
+                              onClick={() =>
+                                setDiseaseTags(diseaseTags.filter((_, i) => i !== index))
+                              }
                               className="ml-1 hover:bg-blue-200 rounded-full p-1 transition-colors duration-200"
                               title="Remove tag"
                             >
@@ -1001,22 +985,26 @@ export default function UploadData({
                       </button>
                     </div>
                   )}
-                  
+
                   <p className="text-xs text-gray-500 mt-2">
-                    Select multiple disease tags that apply to your document. Click on a tag to remove it.
+                    Select multiple disease tags that apply to your document. Click on a tag to
+                    remove it.
                   </p>
                 </div>
 
                 {/* Data Type */}
                 <div>
-                  <label htmlFor="dataType" className="block text-sm font-semibold text-gray-800 mb-2">
+                  <label
+                    htmlFor="dataType"
+                    className="block text-sm font-semibold text-gray-800 mb-2"
+                  >
                     Data Type *
                   </label>
                   <select
                     id="dataType"
                     value={dataType}
                     onChange={(e) => setDataType(e.target.value)}
-                    className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${!isWalletConnected ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`}
+                    className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${!isWalletConnected ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
                     disabled={!isWalletConnected}
                   >
                     <option value="">Select data type</option>
@@ -1027,14 +1015,17 @@ export default function UploadData({
 
                 {/* Gender */}
                 <div>
-                  <label htmlFor="gender" className="block text-sm font-semibold text-gray-800 mb-2">
+                  <label
+                    htmlFor="gender"
+                    className="block text-sm font-semibold text-gray-800 mb-2"
+                  >
                     Gender
                   </label>
                   <select
                     id="gender"
                     value={gender}
                     onChange={(e) => setGender(e.target.value)}
-                    className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${!isWalletConnected ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`}
+                    className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${!isWalletConnected ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
                     disabled={!isWalletConnected}
                   >
                     <option value="">Select gender (optional)</option>
@@ -1046,14 +1037,17 @@ export default function UploadData({
 
                 {/* Data Source */}
                 <div>
-                  <label htmlFor="dataSource" className="block text-sm font-semibold text-gray-800 mb-2">
+                  <label
+                    htmlFor="dataSource"
+                    className="block text-sm font-semibold text-gray-800 mb-2"
+                  >
                     Data Source *
                   </label>
                   <select
                     id="dataSource"
                     value={dataSource}
                     onChange={(e) => setDataSource(e.target.value)}
-                    className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${!isWalletConnected ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`}
+                    className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${!isWalletConnected ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
                     disabled={!isWalletConnected}
                   >
                     <option value="">Select data source</option>
@@ -1082,7 +1076,7 @@ export default function UploadData({
                     value={price}
                     onChange={handlePriceChange}
                     placeholder="0.01"
-                    className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${!isWalletConnected ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`}
+                    className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${!isWalletConnected ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
                     disabled={!isWalletConnected}
                   />
                   <p className="text-xs text-gray-500 mt-1">
@@ -1116,7 +1110,18 @@ export default function UploadData({
               {/* Upload Button */}
               <button
                 onClick={handleUpload}
-                disabled={!selectedFile || !isWalletConnected || !datasetTitle.trim() || !summary.trim() || !diseaseTags.length || !dataType || !dataSource || !price || parseFloat(price) <= 0 || isUploading}
+                disabled={
+                  !selectedFile ||
+                  !isWalletConnected ||
+                  !datasetTitle.trim() ||
+                  !summary.trim() ||
+                  !diseaseTags.length ||
+                  !dataType ||
+                  !dataSource ||
+                  !price ||
+                  parseFloat(price) <= 0 ||
+                  isUploading
+                }
                 className="w-full px-6 py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-2xl hover:from-green-700 hover:to-emerald-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 disabled:transform-none font-semibold text-lg"
               >
                 {isUploading ? (
@@ -1137,10 +1142,10 @@ export default function UploadData({
           {/* Footer Note */}
           <div className="mt-8 text-center">
             <p className="text-sm text-gray-500">
-              Your document will be encrypted and stored securely on IPFS with blockchain verification
+              Your document will be encrypted and stored securely on IPFS with blockchain
+              verification
             </p>
           </div>
-
         </div>
       </div>
 
@@ -1160,11 +1165,11 @@ export default function UploadData({
                 )}
               </div>
               <h3 className="text-2xl font-bold text-gray-800 mb-2">
-                {uploadProgress.isComplete 
-                  ? 'Upload Complete!' 
-                  : uploadProgress.hasError 
-                    ? 'Upload Failed' 
-                    : 'Uploading Document'}
+                {uploadProgress.isComplete
+                  ? "Upload Complete!"
+                  : uploadProgress.hasError
+                    ? "Upload Failed"
+                    : "Uploading Document"}
               </h3>
               {!uploadProgress.hasError && !uploadProgress.isComplete && (
                 <p className="text-gray-600">Please wait while we process your document...</p>
@@ -1175,15 +1180,17 @@ export default function UploadData({
             <div className="space-y-4 mb-6">
               {uploadProgress.steps.map((step, index) => (
                 <div key={index} className="flex items-center gap-3">
-                  <div className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center ${
-                    step.error 
-                      ? 'bg-red-500' 
-                      : step.completed 
-                        ? 'bg-green-500' 
-                        : index === currentStep
-                          ? 'bg-blue-500'
-                          : 'bg-gray-300'
-                  }`}>
+                  <div
+                    className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center ${
+                      step.error
+                        ? "bg-red-500"
+                        : step.completed
+                          ? "bg-green-500"
+                          : index === currentStep
+                            ? "bg-blue-500"
+                            : "bg-gray-300"
+                    }`}
+                  >
                     {step.error ? (
                       <X size={14} className="text-white" />
                     ) : step.completed ? (
@@ -1194,15 +1201,17 @@ export default function UploadData({
                       <Clock size={14} className="text-white" />
                     )}
                   </div>
-                  <span className={`text-sm ${
-                    step.error 
-                      ? 'text-red-600 font-medium' 
-                      : step.completed 
-                        ? 'text-green-600 font-medium' 
-                        : index === currentStep
-                          ? 'text-blue-600 font-medium'
-                          : 'text-gray-500'
-                  }`}>
+                  <span
+                    className={`text-sm ${
+                      step.error
+                        ? "text-red-600 font-medium"
+                        : step.completed
+                          ? "text-green-600 font-medium"
+                          : index === currentStep
+                            ? "text-blue-600 font-medium"
+                            : "text-gray-500"
+                    }`}
+                  >
                     {step.name}
                     {/* Show streaming encryption progress */}
                     {index === 2 && isStreamingEncryption && encryptionProgress > 0 && (
@@ -1212,8 +1221,8 @@ export default function UploadData({
                           <span>{encryptionProgress.toFixed(1)}%</span>
                         </div>
                         <div className="w-full bg-blue-100 rounded-full h-1.5">
-                          <div 
-                            className="bg-blue-500 h-1.5 rounded-full transition-all duration-300" 
+                          <div
+                            className="bg-blue-500 h-1.5 rounded-full transition-all duration-300"
                             style={{ width: `${encryptionProgress}%` }}
                           ></div>
                         </div>
@@ -1229,15 +1238,21 @@ export default function UploadData({
               <div className="space-y-3 mb-6 p-4 bg-green-50 rounded-2xl border border-green-200">
                 <div className="text-sm">
                   <span className="font-medium text-green-800">IPFS Hash:</span>
-                  <p className="text-green-600 break-all font-mono text-xs mt-1">{uploadProgress.ipfsHash}</p>
+                  <p className="text-green-600 break-all font-mono text-xs mt-1">
+                    {uploadProgress.ipfsHash}
+                  </p>
                 </div>
                 <div className="text-sm">
                   <span className="font-medium text-green-800">Transaction:</span>
-                  <p className="text-green-600 break-all font-mono text-xs mt-1">{uploadProgress.transactionHash}</p>
+                  <p className="text-green-600 break-all font-mono text-xs mt-1">
+                    {uploadProgress.transactionHash}
+                  </p>
                 </div>
                 <div className="text-sm">
                   <span className="font-medium text-green-800">Price:</span>
-                  <span className="text-green-600 font-semibold ml-2">{uploadProgress.price} ETH</span>
+                  <span className="text-green-600 font-semibold ml-2">
+                    {uploadProgress.price} ETH
+                  </span>
                 </div>
               </div>
             )}
@@ -1257,7 +1272,7 @@ export default function UploadData({
                   onClick={closeModal}
                   className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl font-medium"
                 >
-                  {uploadProgress.isComplete ? 'Upload Another Document' : 'Try Again'}
+                  {uploadProgress.isComplete ? "Upload Another Document" : "Try Again"}
                 </button>
               ) : (
                 <div className="flex-1 px-6 py-3 bg-gray-100 text-gray-400 rounded-2xl font-medium text-center cursor-not-allowed">

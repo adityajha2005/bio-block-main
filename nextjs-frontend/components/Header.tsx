@@ -11,12 +11,12 @@ interface HeaderProps {
   onDashboard?: () => void;
 }
 
-export default function Header({ 
-  isWalletConnected, 
-  walletAddress, 
-  onConnect, 
+export default function Header({
+  isWalletConnected,
+  walletAddress,
+  onConnect,
   onDisconnect,
-  onDashboard 
+  onDashboard,
 }: HeaderProps) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -32,7 +32,10 @@ export default function Header({
               <User size={18} className="text-white" />
             </div>
             <span className="text-sm font-medium text-gray-700">{walletAddress}</span>
-            <ChevronDown size={16} className={`text-gray-500 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown
+              size={16}
+              className={`text-gray-500 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
+            />
           </button>
 
           {isDropdownOpen && (

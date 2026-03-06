@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build / generated
+.next/
+out/
+build/
+dist/
+prototype/artifacts/
+prototype/cache/
+
+# Lock files (optional: remove to format them)
+package-lock.json
+**/package-lock.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Misc
+*.min.js
+*.min.css
+.chroma/
+chroma.sqlite3*

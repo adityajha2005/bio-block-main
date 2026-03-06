@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { Wallet, DollarSign, FileText } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from "react";
+import { Wallet, DollarSign, FileText } from "lucide-react";
 import {
   getEarnings,
   withdrawEarnings,
   getMyDocuments,
   getDocumentPrice,
-} from '../lib/contractService';
-import { decryptFile } from '../lib/encryptionUtils';
+} from "../lib/contractService";
+import { decryptFile } from "../lib/encryptionUtils";
 
 interface DashboardProps {
   onBack: () => void;
@@ -25,12 +25,8 @@ interface DownloadingState {
   [key: number]: boolean;
 }
 
-export default function Dashboard({
-  onBack,
-  isWalletConnected,
-  walletAddress,
-}: DashboardProps) {
-  const [earnings, setEarnings] = useState<string>('0');
+export default function Dashboard({ onBack, isWalletConnected, walletAddress }: DashboardProps) {
+  const [earnings, setEarnings] = useState<string>("0");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isWithdrawing, setIsWithdrawing] = useState<boolean>(false);
   const [documents, setDocuments] = useState<DocumentInfo[]>([]);
@@ -46,7 +42,7 @@ export default function Dashboard({
       const userEarnings = await getEarnings(walletAddress);
       setEarnings(userEarnings);
     } catch (error) {
-      console.error('Error loading dashboard:', error);
+      console.error("Error loading dashboard:", error);
     } finally {
       setIsLoading(false);
     }
@@ -54,7 +50,7 @@ export default function Dashboard({
 
   const handleWithdraw = async () => {
     if (parseFloat(earnings) <= 0) {
-      alert('No earnings to withdraw');
+      alert("No earnings to withdraw");
       return;
     }
 
@@ -65,10 +61,10 @@ export default function Dashboard({
     try {
       const txHash = await withdrawEarnings();
       alert(`Withdrawal successful! Transaction: ${txHash}`);
-      setEarnings('0');
+      setEarnings("0");
     } catch (error) {
-      console.error('Withdrawal error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error("Withdrawal error:", error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       alert(`Withdrawal failed: ${errorMessage}`);
     } finally {
       setIsWithdrawing(false);
@@ -87,16 +83,16 @@ export default function Dashboard({
             const price = await getDocumentPrice(hash);
             return { hash, price };
           } catch (error) {
-            console.error('Error getting price for document:', hash, error);
-            return { hash, price: 'Error' };
+            console.error("Error getting price for document:", hash, error);
+            return { hash, price: "Error" };
           }
         })
       );
       setDocuments(documentsWithPrices);
       setShowDocuments(true);
     } catch (error) {
-      console.error('Error loading documents:', error);
-      alert('Failed to load documents');
+      console.error("Error loading documents:", error);
+      alert("Failed to load documents");
     } finally {
       setLoadingDocuments(false);
     }
@@ -106,9 +102,7 @@ export default function Dashboard({
     setDownloadingDocs((prev) => ({ ...prev, [index]: true }));
 
     try {
-      const response = await fetch(
-        `https://gateway.pinata.cloud/ipfs/${doc.hash}`
-      );
+      const response = await fetch(`https://gateway.pinata.cloud/ipfs/${doc.hash}`);
       if (!response.ok) {
         throw new Error(`Failed to fetch document: ${response.statusText}`);
       }
@@ -117,16 +111,16 @@ export default function Dashboard({
       const decryptedData = decryptFile(encryptedData);
       const bytes = new Uint8Array(
         atob(decryptedData)
-          .split('')
+          .split("")
           .map((char) => char.charCodeAt(0))
       );
 
       const blob = new Blob([bytes], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
       const url = URL.createObjectURL(blob);
 
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
       a.download = doc.hash;
       document.body.appendChild(a);
@@ -134,8 +128,8 @@ export default function Dashboard({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (error) {
-      console.error('Download error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error("Download error:", error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       alert(`Download failed: ${errorMessage}`);
     } finally {
       setDownloadingDocs((prev) => ({ ...prev, [index]: false }));
@@ -152,9 +146,7 @@ export default function Dashboard({
         <div className="bg-white rounded-lg shadow-lg p-8 text-center">
           <Wallet size={48} className="mx-auto mb-4 text-gray-400" />
           <h2 className="text-xl font-bold mb-2">Connect Your Wallet</h2>
-          <p className="text-gray-600">
-            Please connect your wallet to view your dashboard
-          </p>
+          <p className="text-gray-600">Please connect your wallet to view your dashboard</p>
         </div>
       </div>
     );
@@ -191,7 +183,7 @@ export default function Dashboard({
             disabled={parseFloat(earnings) <= 0 || isWithdrawing}
             className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors mb-3"
           >
-            {isWithdrawing ? 'Withdrawing...' : 'Withdraw Earnings'}
+            {isWithdrawing ? "Withdrawing..." : "Withdraw Earnings"}
           </button>
 
           <button
@@ -199,7 +191,7 @@ export default function Dashboard({
             disabled={loadingDocuments}
             className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
           >
-            {loadingDocuments ? 'Loading...' : 'My Documents'}
+            {loadingDocuments ? "Loading..." : "My Documents"}
           </button>
         </div>
 
@@ -229,17 +221,11 @@ export default function Dashboard({
                   >
                     <div className="flex justify-between items-start mb-2">
                       <div className="flex-1">
-                        <h3 className="font-medium text-gray-800 mb-1">
-                          Document #{index + 1}
-                        </h3>
-                        <p className="text-sm text-gray-600 break-all font-mono">
-                          {doc.hash}
-                        </p>
+                        <h3 className="font-medium text-gray-800 mb-1">Document #{index + 1}</h3>
+                        <p className="text-sm text-gray-600 break-all font-mono">{doc.hash}</p>
                       </div>
                       <div className="text-right ml-4">
-                        <p className="text-lg font-bold text-green-600">
-                          {doc.price} ETH
-                        </p>
+                        <p className="text-lg font-bold text-green-600">{doc.price} ETH</p>
                       </div>
                     </div>
                     <div className="flex justify-between items-center">
@@ -248,7 +234,7 @@ export default function Dashboard({
                         disabled={downloadingDocs[index]}
                         className="text-blue-600 hover:text-blue-800 text-sm disabled:text-gray-400 disabled:cursor-not-allowed"
                       >
-                        {downloadingDocs[index] ? 'Downloading...' : 'Download'}
+                        {downloadingDocs[index] ? "Downloading..." : "Download"}
                       </button>
                       <button
                         onClick={() => navigator.clipboard.writeText(doc.hash)}
