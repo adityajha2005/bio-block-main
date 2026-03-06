@@ -23,21 +23,27 @@ export default function HeroSection() {
             <Database size={24} className="text-blue-600" />
           </div>
           <h3 className="font-semibold text-gray-800 mb-2">IPFS Storage</h3>
-          <p className="text-sm text-gray-600">Decentralized storage ensures your documents are always accessible and secure</p>
+          <p className="text-sm text-gray-600">
+            Decentralized storage ensures your documents are always accessible and secure
+          </p>
         </div>
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-200 border border-gray-100">
           <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4">
             <Shield size={24} className="text-green-600" />
           </div>
           <h3 className="font-semibold text-gray-800 mb-2">Blockchain Verified</h3>
-          <p className="text-sm text-gray-600">Ethereum blockchain ensures document integrity and ownership verification</p>
+          <p className="text-sm text-gray-600">
+            Ethereum blockchain ensures document integrity and ownership verification
+          </p>
         </div>
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-200 border border-gray-100">
           <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
             <Zap size={24} className="text-purple-600" />
           </div>
           <h3 className="font-semibold text-gray-800 mb-2">Smart Search</h3>
-          <p className="text-sm text-gray-600">Advanced filtering and semantic search to find exactly what you need</p>
+          <p className="text-sm text-gray-600">
+            Advanced filtering and semantic search to find exactly what you need
+          </p>
         </div>
       </div>
     </div>
